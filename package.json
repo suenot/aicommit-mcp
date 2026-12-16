@@ -1,6 +1,6 @@
 {
   "name": "@suenot/aicommit-mcp",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "MCP server for generating git commit messages using AI",
   "main": "index.js",
   "bin": {
@@ -9,8 +9,8 @@
   },
   "scripts": {
     "start": "node index.js",
-    "dev": "nodemon index.js",
-    "test": "jest",
+    "dev": "node --watch index.js",
+    "test": "node --test",
     "configure-claude": "node ./bin/setup-claude.js",
     "publish-all": "./scripts/publish.sh",
     "publish-patch": "./scripts/publish.sh patch",
@@ -32,16 +32,12 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.11.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "execa": "^5.0.0",
     "gitconfig": "^2.0.8",
-    "zod": "^3.21.4"
-  },
-  "devDependencies": {
-    "jest": "^29.5.0",
-    "nodemon": "^2.0.22"
+    "zod": "^4.6.7"
   },
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=18.0.0"
   }
 } 

@@ -22,7 +22,7 @@ This MCP server allows AI assistants (like Claude) to generate git commit messag
 
 ### Prerequisites
 
-- Node.js 14 or higher
+- Node.js 18 or higher
 - aicommit CLI (installed separately)
 
 ### Option 1: Install aicommit-mcp (requires aicommit to be installed separately)
@@ -171,7 +171,7 @@ cargo install aicommit
 
 If you encounter the "Uh oh! This server works best locally..." error:
 
-1. Ensure you have Node.js 14+ installed
+1. Ensure you have Node.js 18+ installed
 2. Make sure the `smithery.yaml` file includes the `localInstall` section
 3. Install the package manually using npm:
    ```bash

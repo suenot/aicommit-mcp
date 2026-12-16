@@ -52,7 +52,7 @@ async function checkAndInstallAicommit() {
 // Create a new MCP server instance
 const server = new McpServer({
   name: 'aicommit',
-  version: '0.1.0',
+  version: require('./package.json').version,
   capabilities: {
     tools: {}
   }
