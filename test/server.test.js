@@ -1,56 +1,35 @@
-const { execSync } = require('child_process');
-const path = require('path');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { Client } = require('@modelcontextprotocol/sdk/client/index.js');
+const { StdioClientTransport } = require('@modelcontextprotocol/sdk/client/stdio.js');
+const pkg = require('../package.json');
 
-// Mock the execSync to avoid actual command execution during tests
-jest.mock('child_process', () => ({
-  execSync: jest.fn(),
-  exec: jest.fn()
-}));
+// Starts the real server over stdio, the way an MCP client does.
+// Listing tools does not call aicommit, so the test runs without it installed.
+test('server starts over stdio and lists its tools', async () => {
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [path.join(__dirname, '..', 'index.js')],
+    stderr: 'ignore'
+  });
+  const client = new Client({ name: 'aicommit-mcp-test', version: '0.0.0' });
+  await client.connect(transport);
 
-// Mock the MCPServer class
-jest.mock('@modelcontextprotocol/server', () => ({
-  MCPServer: class MockMCPServer {
-    constructor() {
-      this.tools = [];
-    }
-    
-    registerTool(name, description, params, handler) {
-      this.tools.push({ name, description, params, handler });
-    }
-    
-    start() {
-      return Promise.resolve();
-    }
-    
-    stop() {
-      return Promise.resolve();
-    }
+  try {
+    assert.equal(client.getServerVersion().version, pkg.version);
+
+    const { tools } = await client.listTools();
+    assert.deepEqual(tools.map(t => t.name).sort(), [
+      'execute_aicommit',
+      'generate_commit_message',
+      'get_git_status',
+      'list_aicommit_providers'
+    ]);
+
+    const generate = tools.find(t => t.name === 'generate_commit_message');
+    assert.deepEqual(Object.keys(generate.inputSchema.properties).sort(), ['max_tokens', 'staged_only', 'verbose']);
+  } finally {
+    await client.close();
   }
-}));
-
-describe('aicommit MCP Server', () => {
-  let server;
-  
-  beforeAll(() => {
-    // Clear all mocks before each test
-    jest.clearAllMocks();
-    
-    // Import the server
-    server = require('../index');
-  });
-  
-  test('server exports necessary handlers', () => {
-    // Check that tools are registered
-    expect(execSync).toHaveBeenCalledWith('aicommit --version', expect.any(Object));
-  });
-  
-  describe('Tool: generate_commit_message', () => {
-    test('constructs the right command with default parameters', async () => {
-      // Execute the handler directly (we'd need to extract it from the mocked server)
-      // In a real test, we'd test the handler's behavior
-      
-      // For now, just verify the execSync is called (initial version check)
-      expect(execSync).toHaveBeenCalled();
-    });
-  });
-}); 
+});

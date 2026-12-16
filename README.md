@@ -112,7 +112,7 @@ The installer will guide you through the process:
 
 If you encounter the "Uh oh! This server works best locally..." error:
 
-1. Ensure you have Node.js 14+ installed
+1. Ensure you have Node.js 18+ installed
 2. Install the package manually using npm:
    ```bash
    npm install -g @suenot/aicommit-mcp
